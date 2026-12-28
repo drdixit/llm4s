@@ -51,6 +51,25 @@ class MemorySpec extends AnyFlatSpec with Matchers {
     MemoryType.fromString("my-special-type") shouldBe MemoryType.Custom("my-special-type")
   }
 
+  it should "keep the case of a custom type's name (#4465)" in {
+    MemoryType.fromString("Report") shouldBe MemoryType.Custom("Report")
+  }
+
+  it should "ignore surrounding whitespace (#4465)" in {
+    MemoryType.fromString(" Task ") shouldBe MemoryType.Task
+    MemoryType.fromString(" Report ") shouldBe MemoryType.Custom("Report")
+  }
+
+  it should "parse a custom name to the type its memories were recorded with (#4465)" in {
+    val memory = Memory(
+      id = MemoryId.generate(),
+      content = "Q3 summary",
+      memoryType = MemoryType.Custom("Report")
+    )
+
+    MemoryFilter.ByType(MemoryType.fromString("Report")).matches(memory) shouldBe true
+  }
+
   "Memory" should "be created with required fields" in {
     val memory = Memory(
       id = MemoryId.generate(),

@@ -107,15 +107,19 @@ object MemoryType {
   val builtIn: Set[MemoryType] = Set(Conversation, Entity, Knowledge, UserFact, Task)
 
   /**
-   * Parse a memory type from string.
+   * Parse a memory type from string, ignoring surrounding whitespace. A built-in name matches in any case; any other
+   * string is the name of a [[Custom]] type and keeps its case.
    */
-  def fromString(s: String): MemoryType = s.toLowerCase(java.util.Locale.ROOT) match {
-    case "conversation" => Conversation
-    case "entity"       => Entity
-    case "knowledge"    => Knowledge
-    case "user_fact"    => UserFact
-    case "task"         => Task
-    case other          => Custom(other)
+  def fromString(s: String): MemoryType = {
+    val name = s.trim
+    name.toLowerCase(java.util.Locale.ROOT) match {
+      case "conversation" => Conversation
+      case "entity"       => Entity
+      case "knowledge"    => Knowledge
+      case "user_fact"    => UserFact
+      case "task"         => Task
+      case _              => Custom(name)
+    }
   }
 }
 
